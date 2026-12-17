@@ -42,7 +42,8 @@
 
   /* Kasse */
   .kasse { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; align-items: start; }
-  @media (max-width: 720px) { .kasse { grid-template-columns: 1fr; } }
+  .spacer { visibility: hidden; }  /* gleiche Höhe wie die Überschrift links, damit der Kasten bündig mit den Kacheln ist */
+  @media (max-width: 720px) { .kasse { grid-template-columns: 1fr; } .spacer { display: none; } }
   .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
   .tile { position: relative; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-height: 92px; padding: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; text-align: left; }
   .tile.in { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
@@ -144,7 +145,7 @@
 const CONFIG = { url: 'https://yjhkipuimmpehgkambkm.supabase.co', key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlqaGtpcHVpbW1wZWhna2FtYmttIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0OTcxOTksImV4cCI6MjExMzA3MzE5OX0.3MmKn3pSfz4utIwVAbT268akAZCmXkxEbxINHScd3aY' };
 
 // Bei jeder Änderung hochzählen: Geräte laden die neue Version dann von selbst.
-const VERSION = '14';
+const VERSION = '15';
 
 // Stationen, an denen etwas erst zubereitet wird. Nur Stationen mit Sorten werden oben als Reiter gezeigt.
 // Die Schlüssel (crepe, popcorn) bleiben, weil die Datenbank-Spalten so heißen. Nur die Namen ändern.
@@ -331,7 +332,7 @@ function renderKasse() {
         <button class="btn inline danger" onclick="cancelOrder(${o.id})">Stornieren</button></div></div>`).join('');
   return `<div class="kasse">
     <div>${groups || '<p class="hint">Noch keine Sorten. Leg sie unter „Sorten“ an.</p>'}</div>
-    <div>${renderPanel()}
+    <div>${groups && activeStations().length ? '<h2 class="spacer" aria-hidden="true">&nbsp;</h2>' : ''}${renderPanel()}
       ${!activeStations().length && !running.length ? '' : `<h2>Laufende Bestellungen${readyCount ? ` · <span style="color:var(--green)">${readyCount} abholbereit</span>` : ''}</h2>
       ${rows ? `<div class="group">${rows}</div>` : '<p class="sub" style="margin:0 4px">Keine offenen Bestellungen.</p>'}`}
     </div></div>`;
