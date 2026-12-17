@@ -71,3 +71,8 @@ grant execute on function reset_orders(text) to anon;
 
 -- Stand-Code festlegen (nicht hier im Code speichern, beim Ausführen eintragen):
 -- insert into config values ('DEIN-CODE');
+
+-- Stand-by (17.12.2026): Station „direkt“ = liegt fertig da, geht ohne Station an der Kasse raus
+alter table products drop constraint products_station_check;
+alter table products add constraint products_station_check check (station in ('direkt','crepe','popcorn'));
+alter table products alter column station set default 'direkt';

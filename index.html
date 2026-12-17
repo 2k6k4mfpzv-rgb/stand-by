@@ -131,8 +131,6 @@
   <div class="brand">Stand-by</div>
   <div class="seg" id="nav">
     <button data-v="kasse">Kasse</button>
-    <button data-v="crepe">Crêpes</button>
-    <button data-v="popcorn">Popcorn</button>
     <button data-v="setup">Sorten</button>
   </div>
   <div id="status"></div>
@@ -143,12 +141,16 @@
 <script>
 // Verbindung zur Datenbank. Leer = Testmodus (nur dieser Browser).
 // Der Schlüssel ist öffentlich gedacht. Geschützt sind die Daten durch den Stand-Code.
-const CONFIG = { url: 'https://vlxakezdhoqosjpuvtdx.supabase.co', key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZseGFrZXpkaG9xb3NqcHV2dGR4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUxODEzNTAsImV4cCI6MjExMDc1NzM1MH0.W4X7RF2JTGesvnt2oLcA47wJ11qzGL1sV3smE5cgBPE' };
+const CONFIG = { url: 'https://yjhkipuimmpehgkambkm.supabase.co', key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlqaGtpcHVpbW1wZWhna2FtYmttIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0OTcxOTksImV4cCI6MjExMzA3MzE5OX0.3MmKn3pSfz4utIwVAbT268akAZCmXkxEbxINHScd3aY' };
 
 // Bei jeder Änderung hochzählen: Geräte laden die neue Version dann von selbst.
-const VERSION = '11';
+const VERSION = '12';
 
+// Stationen, an denen etwas erst zubereitet wird. Nur Stationen mit Sorten werden oben als Reiter gezeigt.
 const STATIONS = { crepe: 'Crêpes', popcorn: 'Popcorn' };
+// Alle Gruppen für Kasse und Sorten: „direkt“ liegt fertig da und geht sofort an der Kasse raus.
+const GROUPS = { direkt: 'Direkt an der Kasse', ...STATIONS };
+const activeStations = () => Object.keys(STATIONS).filter(st => state.products.some(p => p.station === st));
 const eur = v => Number(v).toFixed(2).replace('.', ',') + ' €';
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const time = t => new Date(t).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
@@ -173,10 +175,9 @@ async function rest(path, opts = {}) {
 const local = {
   get: () => JSON.parse(localStorage.getItem('demo') || 'null') || {
     products: [
-      { id: 1, name: 'Nutella', price: 3, station: 'crepe', sort: 1 },
-      { id: 2, name: 'Zucker-Zimt', price: 2.5, station: 'crepe', sort: 2 },
-      { id: 3, name: 'Apfelmus', price: 2.5, station: 'crepe', sort: 3 },
-      { id: 4, name: 'Popcorn', price: 2, station: 'popcorn', sort: 4 }
+      { id: 1, name: 'Schokokuchen', price: 2.5, station: 'direkt', sort: 1 },
+      { id: 2, name: 'Apfelkuchen', price: 2.5, station: 'direkt', sort: 2 },
+      { id: 3, name: 'Käsekuchen', price: 2.5, station: 'direkt', sort: 3 }
     ], orders: [], float: 0, nextId: 5, nextOrder: 1
   },
   set: d => localStorage.setItem('demo', JSON.stringify(d)),
@@ -263,8 +264,25 @@ async function safe(fn) {
   refresh();
 }
 
+function renderNav() {
+  const tabs = ['kasse', ...activeStations(), 'setup'];
+  const label = v => v === 'kasse' ? 'Kasse' : v === 'setup' ? 'Sorten' : STATIONS[v];
+  const nav = document.getElementById('nav');
+  if (nav.dataset.tabs !== tabs.join()) {
+    nav.dataset.tabs = tabs.join();
+    nav.innerHTML = tabs.map(v => `<button data-v="${v}">${label(v)}</button>`).join('');
+    nav.querySelectorAll('button').forEach(b => b.onclick = () => {
+      view = b.dataset.v; draft = null;
+      localStorage.setItem('view', view); history.replaceState(null, '', '#' + view);
+      render();
+    });
+  }
+  if (!tabs.includes(view)) view = 'kasse';   // Station ohne Sorten gibt es nicht mehr
+  nav.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === view));
+}
+
 function render() {
-  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === view));
+  renderNav();
   const app = document.getElementById('app');
   app.innerHTML = view === 'kasse' ? renderKasse() : view === 'setup' ? renderSetup() : renderStation(view);
 }
@@ -287,10 +305,10 @@ function saveCode() {
 const cartTotal = () => cents(cart.reduce((s, i) => s + i.price * i.qty, 0));
 
 function renderKasse() {
-  const groups = Object.entries(STATIONS).map(([st, label]) => {
+  const groups = Object.entries(GROUPS).map(([st, label]) => {
     const ps = sorted().filter(p => p.station === st);
     if (!ps.length) return '';
-    return `<h2><span class="dot ${st}"></span>${label}</h2><div class="tiles">${ps.map(p => {
+    return `${activeStations().length ? `<h2><span class="dot ${st}"></span>${label}</h2>` : ''}<div class="tiles">${ps.map(p => {
       const n = cart.find(i => i.id === p.id)?.qty || 0;
       return `<button class="tile ${n ? 'in' : ''}" onclick="addToCart(${p.id})">
         ${n ? `<span class="badge">${n}</span>` : ''}
@@ -313,8 +331,8 @@ function renderKasse() {
   return `<div class="kasse">
     <div>${groups || '<p class="hint">Noch keine Sorten. Leg sie unter „Sorten“ an.</p>'}</div>
     <div>${renderPanel()}
-      <h2>Laufende Bestellungen${readyCount ? ` · <span style="color:var(--green)">${readyCount} abholbereit</span>` : ''}</h2>
-      ${rows ? `<div class="group">${rows}</div>` : '<p class="sub" style="margin:0 4px">Keine offenen Bestellungen.</p>'}
+      ${!activeStations().length && !running.length ? '' : `<h2>Laufende Bestellungen${readyCount ? ` · <span style="color:var(--green)">${readyCount} abholbereit</span>` : ''}</h2>
+      ${rows ? `<div class="group">${rows}</div>` : '<p class="sub" style="margin:0 4px">Keine offenen Bestellungen.</p>'}`}
     </div></div>`;
 }
 
@@ -322,7 +340,7 @@ function renderPanel() {
   if (!cart.length && lastOrder) return `<div class="panel">
     <div class="ptitle">Bestellung ist raus</div>
     <div class="bignr">Nr. ${lastOrder.id}</div>
-    <div class="sub">Nummer dem Kunden sagen · ${eur(lastOrder.total)}</div>
+    <div class="sub">${lastOrder.direct ? 'Direkt mitgeben' : 'Nummer dem Kunden sagen'} · ${eur(lastOrder.total)}</div>
     ${lastOrder.change != null ? `<div class="changebox ok"><span>Rückgeld</span><b>${eur(lastOrder.change)}</b></div>` : ''}
     <button class="btn ghost" style="margin-top:12px" onclick="undoLast()">Rückgängig</button></div>`;
   if (!cart.length) return `<div class="panel"><p class="hint">Tippe links eine Sorte an.</p></div>`;
@@ -379,8 +397,10 @@ async function placeOrder() {
   sending = true;
   const items = cart.map(({ name, price, station, qty }) => ({ name, price, station, qty }));
   try {
-    const o = await db.addOrder({ items, total });
-    lastOrder = { id: o.id, total, change: given != null ? cents(given - total) : null };
+    // Nur fertige Ware (keine Station)? Dann ist die Bestellung sofort ausgegeben.
+    const direct = items.every(i => !STATIONS[i.station]);
+    const o = await db.addOrder({ items, total, ...(direct ? { handed_out_at: new Date().toISOString() } : {}) });
+    lastOrder = { id: o.id, total, direct, change: given != null ? cents(given - total) : null };
     cart = []; given = null;
   } catch (e) { toast('Nicht gespeichert, bitte nochmal tippen.'); }
   sending = false;
@@ -448,14 +468,15 @@ async function setDone(id, st, val) {
 
 // ---------- Sorten ----------
 function renderSetup() {
-  const sections = Object.entries(STATIONS).map(([st, label]) => {
+  const sections = Object.entries(GROUPS).map(([st, label]) => {
+    if (st !== 'direkt' && !activeStations().includes(st) && !(draft && draft.home === st)) return '';
     const rows = sorted().filter(p => p.station === st).map(p => draft && draft.id === p.id ? editor() : `
       <button class="row" onclick="editStart(${p.id})"><span>${esc(p.name)}</span>
         <span class="right">${eur(p.price)}<span class="chev">›</span></span></button>`).join('');
     const adding = draft && !draft.id && draft.home === st ? editor() : '';
     return `<h2><span class="dot ${st}"></span>${label}</h2>
       <div class="group">${rows}${adding}
-        ${adding ? '' : `<button class="row add" onclick="editStart(null,'${st}')">+ ${st === 'crepe' ? 'Crêpe-Sorte' : 'Popcorn-Sorte'} hinzufügen</button>`}</div>`;
+        ${adding ? '' : `<button class="row add" onclick="editStart(null,'${st}')">+ Sorte hinzufügen</button>`}</div>`;
   }).join('');
 
   const valid = state.orders.filter(o => !o.cancelled);
@@ -468,7 +489,7 @@ function renderSetup() {
   const perRows = Object.entries(per).sort((a, b) => b[1].qty - a[1].qty).map(([n, v]) => `
     <div class="row"><span>${esc(n)}</span><span class="right">${v.qty}× · ${eur(v.sum)}</span></div>`).join('');
 
-  return `<p class="sub" style="margin:4px 4px 0">Tippe eine Sorte an, um Name, Preis oder Station zu ändern. Änderungen erscheinen sofort auf allen Geräten.</p>
+  return `<p class="sub" style="margin:4px 4px 0">Tippe eine Sorte an, um Name, Preis oder Station zu ändern. „Direkt an der Kasse“ heißt: liegt fertig da, keine Station nötig. Änderungen erscheinen sofort auf allen Geräten.</p>
     ${sections}
     <h2>Kassensturz</h2>
     <div class="group" style="margin-bottom:10px">
@@ -497,9 +518,9 @@ function renderSetup() {
 
 function editor() {
   return `<div class="editor">
-    <label>Name<input id="dname" value="${esc(draft.name)}" oninput="draft.name=this.value" placeholder="Nutella"></label>
+    <label>Name<input id="dname" value="${esc(draft.name)}" oninput="draft.name=this.value" placeholder="Schokokuchen"></label>
     <label>Preis in €<input inputmode="decimal" value="${esc(draft.price)}" oninput="draft.price=this.value" placeholder="2,50"></label>
-    <div class="field">Station<div class="seg">${Object.entries(STATIONS).map(([k, v]) =>
+    <div class="field">Station<div class="seg">${Object.entries(GROUPS).map(([k, v]) =>
       `<button class="${draft.station === k ? 'on' : ''}" onclick="draft.station='${k}';render()">${v}</button>`).join('')}</div></div>
     ${draftError ? `<p class="err">${draftError}</p>` : ''}
     <div class="eactions">
@@ -561,11 +582,6 @@ async function clearAll() {
 }
 
 // ---------- Start ----------
-document.querySelectorAll('#nav button').forEach(b => b.onclick = () => {
-  view = b.dataset.v; draft = null;
-  localStorage.setItem('view', view); history.replaceState(null, '', '#' + view);
-  render();
-});
 // Neue Version online? Dann neu laden, sobald gerade niemand etwas eintippt.
 // Wichtig für das Symbol auf dem Home-Bildschirm: Dort gibt es keinen Neu-laden-Knopf.
 async function checkUpdate() {
