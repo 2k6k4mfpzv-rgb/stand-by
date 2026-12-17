@@ -46,7 +46,7 @@
   .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
   .tile { position: relative; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-height: 92px; padding: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; text-align: left; }
   .tile.in { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
-  .tname { font-size: 19px; font-weight: 600; line-height: 1.2; }
+  .tname { font-size: 19px; font-weight: 600; line-height: 1.2; padding-right: 26px; }  /* Platz für die Anzahl oben rechts */
   .tprice { font-size: 15px; color: var(--sub); margin-top: auto; }
   .badge { position: absolute; top: 10px; right: 10px; min-width: 26px; height: 26px; padding: 0 7px; border-radius: 13px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
   .panel { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
@@ -116,7 +116,7 @@
     main { padding: 10px; }
     .tiles { grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); gap: 8px; }
     .tile { min-height: 68px; padding: 10px 28px 10px 12px; border-radius: 13px; gap: 3px; }
-    .tname { font-size: 16px; } .tprice { font-size: 14px; }
+    .tname { font-size: 16px; padding-right: 0; } .tprice { font-size: 14px; }
     .badge { top: 6px; right: 6px; min-width: 22px; height: 22px; font-size: 13px; }
     h2 { margin: 14px 4px 6px; }
     .panel { padding: 14px; } .total { margin: 6px 0 12px; } .total b { font-size: 24px; }
@@ -144,7 +144,7 @@
 const CONFIG = { url: 'https://yjhkipuimmpehgkambkm.supabase.co', key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlqaGtpcHVpbW1wZWhna2FtYmttIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0OTcxOTksImV4cCI6MjExMzA3MzE5OX0.3MmKn3pSfz4utIwVAbT268akAZCmXkxEbxINHScd3aY' };
 
 // Bei jeder Änderung hochzählen: Geräte laden die neue Version dann von selbst.
-const VERSION = '13';
+const VERSION = '14';
 
 // Stationen, an denen etwas erst zubereitet wird. Nur Stationen mit Sorten werden oben als Reiter gezeigt.
 // Die Schlüssel (crepe, popcorn) bleiben, weil die Datenbank-Spalten so heißen. Nur die Namen ändern.
