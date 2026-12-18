@@ -141,6 +141,9 @@
   .swatch { width: 34px; height: 34px; border-radius: 50%; background: var(--c); border: 3px solid #fff; box-shadow: 0 0 0 1px var(--line); }
   .swatch.on { box-shadow: 0 0 0 2px var(--ink); }
   .swatch.none { background: #fff; color: var(--muted); font-size: 18px; line-height: 1; }
+  .howto { margin-top: 10px; padding: 14px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; font-size: 14px; line-height: 1.45; }
+  .howto ol { margin: 6px 0 0; padding-left: 20px; color: var(--sub); } .howto li { margin: 2px 0; }
+  .howto small { display: block; margin-top: 8px; color: var(--muted); font-size: 13px; }
   .cdot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--c); margin-right: 8px; vertical-align: 0; }
   button.pill { cursor: pointer; }
 
@@ -171,7 +174,7 @@
 const CONFIG = { url: 'https://yjhkipuimmpehgkambkm.supabase.co', key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlqaGtpcHVpbW1wZWhna2FtYmttIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0OTcxOTksImV4cCI6MjExMzA3MzE5OX0.3MmKn3pSfz4utIwVAbT268akAZCmXkxEbxINHScd3aY' };
 
 // Bei jeder Änderung hochzählen: Geräte laden die neue Version dann von selbst.
-const VERSION = '16';
+const VERSION = '17';
 
 // Wie oft die App beim Server nachfragt, ob es etwas Neues gibt (in Sekunden).
 const POLL_SECONDS = 5;
@@ -266,6 +269,7 @@ const db = online ? {
 // ---------- Zustand ----------
 let state = { stations: [], products: [], orders: [], settings: {} };
 let loaded = false;
+let locked = false;     // Stand-Code fehlt oder stimmt nicht
 let view = location.hash.slice(1) || localStorage.getItem('view') || '';
 let cart = [];          // [{id, name, price, sid, color, qty, donation?}]
 let given = null;       // Betrag, den der Kunde gegeben hat
@@ -306,7 +310,7 @@ function tabs() {
   const r = role();
   if (r === 'zuschauen') return [['uebersicht', 'Übersicht'], ['auswertung', 'Auswertung'], ['geraet', 'Gerät']];
   if (r.startsWith('s:')) return [[r, stationById(Number(r.slice(2)))?.name || 'Station'], ['geraet', 'Gerät']];
-  return [['kasse', 'Kasse'], ['auswertung', 'Auswertung'], ['setup', 'Sorten']];
+  return [['kasse', 'Kasse'], ['auswertung', 'Auswertung'], ['setup', 'Einstellungen'], ['geraet', 'Gerät']];
 }
 function setRole(r) {
   localStorage.setItem('rolle', r);
@@ -327,14 +331,19 @@ async function refresh() {
     const fresh = await db.load();
     if (nr !== loadNr) return;   // inzwischen neuer geladen: alte Antwort verwerfen
     state = { ...fresh, settings: fresh.settings || {} };
-    loaded = true;
+    loaded = true; locked = false;
     setStatus(online ? 'Verbunden' : 'Testmodus', online ? '' : 'test');
     if (!busy()) render();
   } catch (e) {
     if (nr !== loadNr) return;
     const wrongCode = /Stand-Code|row-level/.test(e.message);
     setStatus(wrongCode ? 'Stand-Code fehlt' : 'Keine Verbindung', 'err');
-    if (wrongCode && !busy()) document.getElementById('app').innerHTML = renderCode();
+    if (wrongCode) {
+      // Alles vergessen, was vorher mit einem gültigen Code geladen war
+      state = { stations: [], products: [], orders: [], settings: {} };
+      loaded = false; locked = true; cart = [];
+      if (!busy()) render();
+    }
   }
 }
 function setStatus(t, cls) { const s = document.getElementById('status'); s.textContent = t; s.className = cls; }
@@ -367,6 +376,10 @@ function renderNav() {
 }
 
 function render() {
+  // Ohne gültigen Stand-Code: keine Reiter, keine Daten, nur das Code-Feld
+  const nav = document.getElementById('nav');
+  if (online && !loaded) { nav.style.visibility = 'hidden'; document.getElementById('app').innerHTML = locked ? renderCode() : ''; return; }
+  nav.style.visibility = '';
   renderNav();
   const app = document.getElementById('app');
   app.innerHTML =
@@ -415,7 +428,7 @@ function renderKasse() {
     .sort((a, b) => ready(b) - ready(a) || a.id - b.id);
   const readyCount = running.filter(ready).length;
   return `<div class="kasse">
-    <div>${groups ? groups + donateTile : '<p class="hint">Noch keine Sorten. Leg sie unter „Sorten“ an.</p>'}</div>
+    <div>${groups ? groups + donateTile : '<p class="hint">Noch keine Sorten. Leg sie unter „Einstellungen“ an.</p>'}</div>
     <div>${groups && showHeads ? '<h2 class="spacer" aria-hidden="true">&nbsp;</h2>' : ''}${renderPanel()}
       ${!showHeads && !running.length ? '' : `<h2>Laufende Bestellungen${readyCount ? ` · <span style="color:var(--green)">${readyCount} abholbereit</span>` : ''}</h2>
       ${running.length ? `<div class="group">${running.map(o => runRow(o, true)).join('')}</div>` : '<p class="sub" style="margin:0 4px">Keine offenen Bestellungen.</p>'}`}
@@ -698,13 +711,17 @@ function renderSetup() {
       ${stationRows}${addingStation}
       ${addingStation ? '' : '<button class="row add" onclick="stationStart(null)">+ Station hinzufügen</button>'}
     </div>
+    ${stations().length ? `<div class="howto"><b>Station auf einem weiteren iPad</b>
+      <ol><li>Auf dem iPad an der Station diese Seite öffnen${online ? ' und den Stand-Code eingeben' : ''}.</li>
+      <li>Dort im Reiter „Gerät“ die Station antippen, zum Beispiel „Station ${esc(stations()[0].name)}“.</li>
+      <li>Fertig: Das iPad zeigt nur noch die Bestellungen dieser Station mit „Fertig“-Knopf.</li></ol>
+      ${online ? '' : '<small>Im Testmodus sehen sich zwei Geräte nicht. Zusammen klappt es nur mit der normalen Adresse und dem Stand-Code.</small>'}</div>` : ''}
     <p class="sub" style="margin:6px 4px 0;font-size:13px">Eine Station lohnt sich nur, wenn dort etwas zubereitet wird und ein eigenes Gerät daneben steht. Sonst alles auf „Direkt“ lassen.</p>
     <h2>An der Kasse</h2>
     <div class="group">
       <div class="row"><div>Spenden-Knopf<small>Kachel „+ Spende“ mit frei wählbarem Betrag.</small></div>
         <button class="btn inline ${state.settings.donations !== false ? 'dark' : ''}" onclick="toggleDonations()">${state.settings.donations !== false ? 'An' : 'Aus'}</button></div>
-    </div>
-    ${renderDevice()}`;
+    </div>`;
 }
 
 function editor() {
@@ -787,7 +804,7 @@ async function saveStation() {
   const sort = sdraft.id ? sdraft.sort : Math.max(0, ...state.stations.map(s => s.sort)) + 1;
   try { await db.saveStation({ id: sdraft.id, name, sort }); }
   catch (e) { draftError = 'Nicht gespeichert, keine Verbindung. Bitte nochmal.'; return render(); }
-  toast(`Station „${esc(name)}“ gespeichert`);
+  toast(sdraft.id ? `Station „${esc(name)}“ gespeichert` : `Station „${esc(name)}“ angelegt. Auf ihrem iPad im Reiter „Gerät“ auswählen.`);
   sdraft = null; draftError = '';
   document.activeElement?.blur();
   refresh();
