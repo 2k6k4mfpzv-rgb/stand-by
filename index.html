@@ -4,80 +4,85 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#f3f2ee">
+<meta name="theme-color" content="#f5f5f7">
 <meta name="apple-mobile-web-app-title" content="Stand-by">
 <link rel="apple-touch-icon" href="icon-markt-180.png">
 <link rel="icon" type="image/png" href="favicon-markt.png">
 <title>Stand-by</title>
 <style>
   :root {
-    --bg: #f3f2ee; --card: #fff; --line: #e7e4dd; --text: #1d1c1a; --sub: #6f6c65; --muted: #a3a097;
-    --ink: #1d1c1a; --green: #2e7d4f; --greenbg: #e7f2ea; --red: #b3261e; --redbg: #fbebe9;
-    --crepe: #b0651f; --crepebg: #f7ecdf; --popcorn: #a8820a; --popcornbg: #faf3d8;
+    /* ruhige Grautöne wie bei Apple, Farbe nur, wo sie etwas bedeutet */
+    --bg: #f5f5f7; --card: #fff; --line: #e3e3e8; --text: #1d1d1f; --sub: #6e6e73; --muted: #a1a1a6;
+    --ink: #1d1d1f; --green: #248a3d; --greenbg: #e8f5ec; --red: #c9302c; --redbg: #fdecec;
+    --popcornbg: #f2f2f5;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { touch-action: manipulation; -webkit-text-size-adjust: 100%; }  /* kein Doppeltipp-Zoom, keine Verzögerung */
   body { margin: 0; overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; font-family: -apple-system, system-ui, sans-serif; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
-  button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; }
-  button:active { transform: scale(0.98); }
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; -webkit-user-select: none; user-select: none; transition: transform 0.12s ease, background-color 0.15s ease; }
+  button:active { transform: scale(0.97); }
+  @media (prefers-reduced-motion: reduce) { button { transition: none; } button:active { transform: none; } }
   input { font: inherit; font-size: 17px; width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--text); }
-  input:focus { outline: 2px solid var(--ink); outline-offset: -1px; }
+  input:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px rgba(29,29,31,0.08); }
 
-  header { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: rgba(243,242,238,0.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
-  .brand { font-weight: 600; font-size: 17px; flex: 1; }
-  .seg { display: flex; background: #e6e3dc; border-radius: 11px; padding: 3px; gap: 2px; }
-  .seg button { padding: 8px 16px; border-radius: 9px; font-size: 15px; color: var(--sub); white-space: nowrap; }
-  .seg button.on { background: #fff; color: var(--text); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  header { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; padding: calc(10px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 10px calc(16px + env(safe-area-inset-left)); background: rgba(245,245,247,0.85); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-bottom: 0.5px solid rgba(0,0,0,0.12); }
+  .brand { font-weight: 600; font-size: 17px; letter-spacing: -0.01em; flex: 1; }
+  .seg { display: flex; background: rgba(118,118,128,0.12); border-radius: 10px; padding: 2px; gap: 2px; }
+  .seg button { min-height: 36px; padding: 6px 16px; border-radius: 8px; font-size: 15px; font-weight: 500; color: var(--sub); white-space: nowrap; }
+  .seg button.on { background: #fff; color: var(--text); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.06), 0 2px 8px rgba(0,0,0,0.06); }
   #status { flex: 1; text-align: right; font-size: 13px; color: var(--muted); white-space: nowrap; }
   #status::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--green); margin-right: 6px; vertical-align: 1px; }
   #status.err { color: var(--red); } #status.err::before { background: var(--red); }
   #status.test::before { background: var(--muted); }
   @media (max-width: 640px) { .brand { display: none; } #status { flex: 0; font-size: 0; } .seg button { padding: 8px 10px; } }
 
-  main { padding: 16px; max-width: 1100px; margin: 0 auto 80px; }
-  h2 { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; letter-spacing: 0.02em; color: var(--sub); margin: 22px 4px 8px; }
+  main { padding: 20px calc(20px + env(safe-area-inset-right)) calc(80px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left)); max-width: 1100px; margin: 0 auto; }
+  h2 { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; letter-spacing: 0.01em; color: var(--sub); margin: 26px 4px 10px; }
   h2:first-child { margin-top: 4px; }
   .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
-  .dot.crepe { background: var(--crepe); } .dot.popcorn { background: var(--popcorn); }
-  .hint { color: var(--muted); font-size: 15px; text-align: center; padding: 28px 10px; margin: 0; }
+    .hint { color: var(--muted); font-size: 15px; text-align: center; padding: 28px 10px; margin: 0; }
 
   /* Kasse */
-  .kasse { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; align-items: start; }
+  .kasse { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
   .spacer { visibility: hidden; }  /* gleiche Höhe wie die Überschrift links, damit der Kasten bündig mit den Kacheln ist */
   @media (max-width: 720px) { .kasse { grid-template-columns: 1fr; } .spacer { display: none; } }
-  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-  .tile { position: relative; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-height: 92px; padding: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; text-align: left; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+  .tile { position: relative; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-height: 96px; padding: 16px 18px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; text-align: left; box-shadow: 0 1px 2px rgba(0,0,0,0.03); }
   .tile.in { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
-  .tname { font-size: 19px; font-weight: 600; line-height: 1.2; padding-right: 26px; }  /* Platz für die Anzahl oben rechts */
+  /* Namen nicht mitten im Wort trennen, nur wenn ein Wort gar nicht passt */
+  .tname { font-size: 18px; font-weight: 600; line-height: 1.22; letter-spacing: -0.01em; -webkit-hyphens: manual; hyphens: manual; overflow-wrap: anywhere; }
+  .tile.in .tname { padding-right: 28px; }  /* Platz für die Anzahl oben rechts */
   .tprice { font-size: 15px; color: var(--sub); margin-top: auto; }
   .badge { position: absolute; top: 10px; right: 10px; min-width: 26px; height: 26px; padding: 0 7px; border-radius: 13px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
-  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px; box-shadow: 0 1px 2px rgba(0,0,0,0.03), 0 4px 16px rgba(0,0,0,0.04); }
   .ptitle { font-size: 13px; font-weight: 600; color: var(--sub); margin: 0 0 8px; }
-  .line { display: grid; grid-template-columns: 30px minmax(0,1fr) auto 34px 34px; align-items: center; gap: 6px; padding: 4px 0; font-size: 16px; }
+  .line { display: grid; grid-template-columns: 30px minmax(0,1fr) auto 40px 40px; align-items: center; gap: 6px; padding: 3px 0; font-size: 16px; }
   .qty { font-weight: 600; } .lname { min-width: 0; line-height: 1.25; } .lprice { color: var(--sub); font-variant-numeric: tabular-nums; }
-  .round { width: 34px; height: 34px; border-radius: 50%; background: var(--bg); font-size: 19px; line-height: 1; }
+  .round { width: 40px; height: 40px; border-radius: 50%; background: var(--bg); font-size: 20px; line-height: 1; }
   .total { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--line); margin: 10px 0 16px; padding-top: 12px; font-size: 17px; }
   .total b { font-size: 28px; font-variant-numeric: tabular-nums; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-  .chip { padding: 9px 13px; border-radius: 10px; background: var(--bg); font-size: 16px; font-weight: 500; }
+  .chip { min-height: 44px; padding: 10px 14px; border-radius: 10px; background: var(--bg); font-size: 16px; font-weight: 500; font-variant-numeric: tabular-nums; }
   .chip.on { background: var(--ink); color: #fff; }
   .changebox { display: flex; justify-content: space-between; align-items: baseline; margin-top: 10px; padding: 12px 14px; border-radius: 12px; font-size: 16px; }
   .changebox b { font-size: 26px; font-variant-numeric: tabular-nums; }
   .changebox.ok { background: var(--greenbg); color: var(--green); }
   .changebox.bad { background: var(--redbg); color: var(--red); }
   .btn { display: block; width: 100%; padding: 13px; border-radius: 12px; font-size: 16px; font-weight: 500; background: var(--bg); text-align: center; }
-  .btn.main { background: var(--ink); color: #fff; font-size: 18px; font-weight: 600; padding: 16px; margin-top: 14px; }
+  .btn.main { background: var(--ink); color: #fff; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; min-height: 54px; padding: 16px; margin-top: 16px; border-radius: 14px; }
   .btn.ghost { background: none; color: var(--sub); margin-top: 4px; }
   .btn.dark { background: var(--ink); color: #fff; }
-  .btn.inline { display: inline-block; width: auto; padding: 9px 14px; white-space: nowrap; -webkit-hyphens: manual; hyphens: manual; }
+  .btn.inline { display: inline-flex; align-items: center; justify-content: center; width: auto; min-height: 40px; padding: 8px 14px; white-space: nowrap; -webkit-hyphens: manual; hyphens: manual; }
   .danger { color: var(--red); }
   .run { align-items: flex-start; }
   .run.ready { background: var(--greenbg); }
   .pills { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 4px; }
-  .pill { font-size: 13px; font-weight: 500; padding: 3px 8px; border-radius: 6px; background: var(--popcornbg); color: #7a5d00; }
+  .pill { font-size: 13px; font-weight: 500; padding: 4px 9px; border-radius: 7px; background: #fff3e0; color: #a35200; }
+  button.pill { min-height: 30px; box-shadow: inset 0 0 0 1px rgba(163,82,0,0.25); }
   .pill.ok { background: var(--greenbg); color: var(--green); }
   .run.ready .pill.ok { background: var(--green); color: #fff; }
   .acts { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
-  .bignr { font-size: 54px; font-weight: 700; line-height: 1.05; margin: 2px 0 6px; font-variant-numeric: tabular-nums; }
+  .bignr { font-size: 56px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; margin: 2px 0 6px; font-variant-numeric: tabular-nums; }
   .sub { color: var(--sub); font-size: 15px; }
 
   /* Listen (wie iPhone-Einstellungen) */
@@ -88,14 +93,14 @@
   .row .chev { color: var(--muted); margin-left: 8px; font-size: 20px; }
   .row.add { color: var(--sub); font-size: 16px; }
   .row small { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
-  .editor { padding: 16px; background: #faf9f6; display: grid; gap: 12px; }
+  .editor { padding: 16px; background: #fafafc; display: grid; gap: 12px; }
   .editor label, .editor .field { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(--sub); }
   .editor .seg { width: max-content; }
   .eactions { display: flex; gap: 8px; align-items: center; }
   .err { color: var(--red); font-size: 14px; margin: 0; }
   .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 10px; }
   .stat { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
-  .stat span { font-size: 13px; color: var(--sub); } .stat b { display: block; font-size: 26px; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: 13px; color: var(--sub); } .stat b { display: block; font-size: 26px; font-weight: 600; letter-spacing: -0.01em; margin-top: 4px; font-variant-numeric: tabular-nums; }
 
   /* Stationen */
   .stationhead { display: flex; align-items: baseline; gap: 12px; margin: 4px 4px 14px; }
@@ -114,10 +119,10 @@
   .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 10; display: flex; align-items: center; gap: 14px; padding: 12px 12px 12px 18px; border-radius: 14px; background: var(--ink); color: #fff; font-size: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.18); white-space: nowrap; }
   .toast button { background: #fff; color: var(--ink); border-radius: 10px; padding: 8px 12px; font-weight: 600; }
   @media (max-width: 560px) {
-    main { padding: 10px; }
+    main { padding: 12px calc(12px + env(safe-area-inset-right)) calc(80px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left)); }
     .tiles { grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); gap: 8px; }
-    .tile { min-height: 68px; padding: 10px 28px 10px 12px; border-radius: 13px; gap: 3px; }
-    .tname { font-size: 16px; padding-right: 0; } .tprice { font-size: 14px; }
+    .tile { min-height: 70px; padding: 10px 28px 10px 12px; border-radius: 13px; gap: 3px; }
+    .tname, .tile.in .tname { font-size: 16px; padding-right: 0; -webkit-hyphens: auto; hyphens: auto; } .tprice { font-size: 14px; }
     .badge { top: 6px; right: 6px; min-width: 22px; height: 22px; font-size: 13px; }
     h2 { margin: 14px 4px 6px; }
     .panel { padding: 14px; } .total { margin: 6px 0 12px; } .total b { font-size: 24px; }
@@ -125,40 +130,66 @@
     .btn.main { margin-top: 10px; padding: 14px; }
     .orders { grid-template-columns: 1fr; }
   }
+
+  /* Farben pro Sorte (damit ähnliche Sorten nicht verwechselt werden) */
+  /* dezenter Farbstreifen links, kein bunter Hintergrund */
+  .tile.colored { border-color: var(--c); }
+  .tile.colored.in { border-color: var(--c); box-shadow: inset 0 0 0 1.5px var(--c); }
+  .tile.donate { border: 1px dashed #c7c7cc; background: transparent; box-shadow: none; color: var(--sub); justify-content: center; }
+  .tile.donate .tname { white-space: nowrap; -webkit-hyphens: manual; hyphens: manual; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+  .swatch { width: 34px; height: 34px; border-radius: 50%; background: var(--c); border: 3px solid #fff; box-shadow: 0 0 0 1px var(--line); }
+  .swatch.on { box-shadow: 0 0 0 2px var(--ink); }
+  .swatch.none { background: #fff; color: var(--muted); font-size: 18px; line-height: 1; }
+  .cdot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--c); margin-right: 8px; vertical-align: 0; }
+  button.pill { cursor: pointer; }
+
+  /* Auswertung */
+  .bars { display: flex; align-items: flex-end; gap: 3px; height: 150px; padding: 14px 12px 0; }
+  .bar { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+  .bar i { display: block; width: 100%; max-width: 34px; background: #48484a; border-radius: 5px 5px 0 0; min-height: 2px; }
+  .bar span { font-size: 11px; color: var(--sub); margin-bottom: 3px; font-variant-numeric: tabular-nums; }
+  .barlabels { display: flex; gap: 3px; padding: 4px 12px 12px; border-top: 1px solid var(--line); }
+  .barlabels span { flex: 1; min-width: 0; font-size: 11px; color: var(--muted); text-align: center; overflow: visible; white-space: nowrap; }
+  .hbar { height: 4px; border-radius: 2px; background: #c7c7cc; margin-top: 7px; }
+  .row .grow { flex: 1; min-width: 0; }
+  .diff.ok { color: var(--green); } .diff.bad { color: var(--red); }
 </style>
 </head>
 <body>
 <header>
   <div class="brand">Stand-by</div>
-  <div class="seg" id="nav">
-    <button data-v="kasse">Kasse</button>
-    <button data-v="setup">Sorten</button>
-  </div>
+  <div class="seg" id="nav"></div>
   <div id="status"></div>
 </header>
 <main id="app"></main>
 <div id="toast"></div>
 
 <script>
-// Verbindung zur Datenbank. Leer = Testmodus (nur dieser Browser).
+// Verbindung zur Datenbank. Mit ?demo in der Adresse: Testmodus (Daten nur in diesem Browser).
 // Der Schlüssel ist öffentlich gedacht. Geschützt sind die Daten durch den Stand-Code.
 const CONFIG = { url: 'https://yjhkipuimmpehgkambkm.supabase.co', key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlqaGtpcHVpbW1wZWhna2FtYmttIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0OTcxOTksImV4cCI6MjExMzA3MzE5OX0.3MmKn3pSfz4utIwVAbT268akAZCmXkxEbxINHScd3aY' };
 
 // Bei jeder Änderung hochzählen: Geräte laden die neue Version dann von selbst.
-const VERSION = '15';
+const VERSION = '16';
 
-// Stationen, an denen etwas erst zubereitet wird. Nur Stationen mit Sorten werden oben als Reiter gezeigt.
-// Die Schlüssel (crepe, popcorn) bleiben, weil die Datenbank-Spalten so heißen. Nur die Namen ändern.
-const STATIONS = { crepe: 'Kuchen', popcorn: 'Getränke' };
-// Alle Gruppen für Kasse und Sorten: „direkt“ liegt fertig da und geht sofort an der Kasse raus.
-const GROUPS = { direkt: 'Direkt an der Kasse', ...STATIONS };
-const activeStations = () => Object.keys(STATIONS).filter(st => state.products.some(p => p.station === st));
+// Wie oft die App beim Server nachfragt, ob es etwas Neues gibt (in Sekunden).
+const POLL_SECONDS = 5;
+
+// Farben für Sorten (Kacheln) und Stationen
+const COLORS = { rot: '#c0392b', orange: '#d9771e', gelb: '#b89400', gruen: '#2e8b57', blau: '#2f6fb5', lila: '#7d4cb3', braun: '#8a5a3b', grau: '#7a776f' };
+const STATION_COLORS = ['#b0651f', '#2f6fb5', '#7d4cb3', '#2e8b57', '#c0392b', '#a8820a'];
+const DONATION_CHIPS = [0.5, 1, 2, 5];
+
 const eur = v => Number(v).toFixed(2).replace('.', ',') + ' €';
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const time = t => new Date(t).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+const cents = v => Math.round(v * 100) / 100;
+const parseEuro = s => { const t = String(s).trim().replace(',', '.'); return t === '' ? null : Number(t); };
+const euroInput = v => v == null || v === '' ? '' : Number(v).toFixed(2).replace('.', ',');
 
 // ---------- Datenzugriff: Supabase oder Testmodus ----------
-const online = !!CONFIG.url;
+const online = !!CONFIG.url && !new URLSearchParams(location.search).has('demo');
 const code = () => localStorage.getItem('standcode') || '';
 
 async function rest(path, opts = {}) {
@@ -173,74 +204,130 @@ async function rest(path, opts = {}) {
   if (!res.ok) throw new Error(res.status + ' ' + await res.text());
   return res.status === 204 ? null : res.json();
 }
+const rpc = (fn, args = {}) => rest('rpc/' + fn, { method: 'POST', body: JSON.stringify(args) });
 
 const local = {
-  get: () => JSON.parse(localStorage.getItem('demo') || 'null') || {
+  get: () => JSON.parse(localStorage.getItem('demo2') || 'null') || {
+    stations: [],
     products: [
-      { id: 1, name: 'Schokokuchen', price: 2.5, station: 'crepe', sort: 1 },
-      { id: 2, name: 'Apfelkuchen', price: 2.5, station: 'crepe', sort: 2 },
-      { id: 3, name: 'Käsekuchen', price: 2.5, station: 'crepe', sort: 3 }
-    ], orders: [], float: 0, nextId: 5, nextOrder: 1
+      { id: 1, name: 'Schokokuchen', price: 2.5, station_id: null, color: 'braun', sort: 1 },
+      { id: 2, name: 'Apfelkuchen', price: 2.5, station_id: null, color: 'gruen', sort: 2 },
+      { id: 3, name: 'Käsekuchen', price: 2.5, station_id: null, color: null, sort: 3 }
+    ],
+    orders: [], settings: { float: 0, counted: null, donations: true }, nextId: 10, nextOrder: 1
   },
-  set: d => localStorage.setItem('demo', JSON.stringify(d)),
+  set: d => localStorage.setItem('demo2', JSON.stringify(d)),
   change(fn) { const d = this.get(); const r = fn(d); this.set(d); return r; }
 };
 
 const db = online ? {
+  // Eine einzige Abfrage holt alles (Stationen, Sorten, Bestellungen, Einstellungen)
   load: async () => {
-    const [ok, products, orders, settings] = await Promise.all([
-      rest('rpc/stand_code_ok', { method: 'POST', body: '{}' }),
-      rest('products?select=*&order=sort,id'),
-      rest('orders?select=*&order=id'),
-      rest('settings?select=float')
-    ]);
-    if (!ok) throw new Error('Stand-Code');
-    return { products, orders, float: Number(settings[0]?.float || 0) };
+    const s = await rpc('stand_state');
+    if (!s) throw new Error('Stand-Code');
+    return s;
   },
   addOrder: async o => (await rest('orders', { method: 'POST', body: JSON.stringify(o) }))[0],
   updateOrder: (id, p) => rest('orders?id=eq.' + id, { method: 'PATCH', body: JSON.stringify(p) }),
-  saveProduct: p => p.id
-    ? rest('products?id=eq.' + p.id, { method: 'PATCH', body: JSON.stringify({ name: p.name, price: p.price, station: p.station }) })
-    : rest('products', { method: 'POST', body: JSON.stringify({ name: p.name, price: p.price, station: p.station, sort: p.sort }) }),
+  setDone: (id, sid, val) => rpc('set_done', { p_order: id, p_station: sid, p_val: val }),
+  saveProduct: ({ id, ...p }) => id
+    ? rest('products?id=eq.' + id, { method: 'PATCH', body: JSON.stringify(p) })
+    : rest('products', { method: 'POST', body: JSON.stringify(p) }),
   deleteProduct: id => rest('products?id=eq.' + id, { method: 'DELETE' }),
-  clearOrders: admin => rest('rpc/reset_orders', { method: 'POST', body: JSON.stringify({ admin }) }),
-  saveFloat: v => rest('settings?id=eq.1', { method: 'PATCH', body: JSON.stringify({ float: v }) })
+  saveStation: ({ id, ...s }) => id
+    ? rest('stations?id=eq.' + id, { method: 'PATCH', body: JSON.stringify(s) })
+    : rest('stations', { method: 'POST', body: JSON.stringify(s) }),
+  deleteStation: id => rest('stations?id=eq.' + id, { method: 'DELETE' }),
+  clearOrders: admin => rpc('reset_orders', { admin }),
+  saveSettings: p => rest('settings?id=eq.1', { method: 'PATCH', body: JSON.stringify(p) })
 } : {
   load: async () => local.get(),
-  addOrder: async o => local.change(d => { const n = { ...o, id: d.nextOrder++, created_at: new Date().toISOString() }; d.orders.push(n); return n; }),
+  addOrder: async o => local.change(d => { const n = { done: {}, handed_out_at: null, cancelled: false, ...o, id: d.nextOrder++, created_at: new Date().toISOString() }; d.orders.push(n); return n; }),
   updateOrder: async (id, p) => local.change(d => Object.assign(d.orders.find(o => o.id === id), p)),
-  saveProduct: async p => local.change(d => {
-    if (p.id) Object.assign(d.products.find(x => x.id === p.id), p);
-    else d.products.push({ ...p, id: d.nextId++ });
+  setDone: async (id, sid, val) => local.change(d => {
+    const o = d.orders.find(x => x.id === id);
+    if (val) o.done[sid] = new Date().toISOString(); else { delete o.done[sid]; o.handed_out_at = null; }
+  }),
+  saveProduct: async ({ id, ...p }) => local.change(d => {
+    if (id) Object.assign(d.products.find(x => x.id === id), p); else d.products.push({ ...p, id: d.nextId++ });
   }),
   deleteProduct: async id => local.change(d => { d.products = d.products.filter(x => x.id !== id); }),
-  clearOrders: async () => local.change(d => { d.orders = []; d.nextOrder = 1; }),
-  saveFloat: async v => local.change(d => { d.float = v; })
+  saveStation: async ({ id, ...s }) => local.change(d => {
+    if (id) Object.assign(d.stations.find(x => x.id === id), s); else d.stations.push({ ...s, id: d.nextId++ });
+  }),
+  deleteStation: async id => local.change(d => {
+    d.stations = d.stations.filter(x => x.id !== id);
+    d.products.forEach(p => { if (p.station_id === id) p.station_id = null; });
+  }),
+  clearOrders: async () => local.change(d => { d.orders = []; d.nextOrder = 1; d.settings.counted = null; }),
+  saveSettings: async p => local.change(d => { Object.assign(d.settings, p); })
 };
 
 // ---------- Zustand ----------
-let state = { products: [], orders: [] };
-let view = location.hash.slice(1) || localStorage.getItem('view') || 'kasse';
-let cart = [];          // [{id, name, price, station, qty}]
+let state = { stations: [], products: [], orders: [], settings: {} };
+let loaded = false;
+let view = location.hash.slice(1) || localStorage.getItem('view') || '';
+let cart = [];          // [{id, name, price, sid, color, qty, donation?}]
 let given = null;       // Betrag, den der Kunde gegeben hat
-let lastOrder = null;   // {id, total, change}: wird nach "Bestellen" angezeigt
+let lastOrder = null;   // {id, total, change, direct}: wird nach "Bestellen" angezeigt
+let donating = false;   // Spenden-Feld an der Kasse offen
 let draft = null;       // Sorte, die gerade bearbeitet wird
+let sdraft = null;      // Station, die gerade bearbeitet wird
 let draftError = '';
 let sending = false;
-let adminInput = '';     // Lösch-Code, bleibt beim Neuzeichnen erhalten
+let adminInput = '';    // Lösch-Code, bleibt beim Neuzeichnen erhalten
 
-const cents = v => Math.round(v * 100) / 100;
-const parseEuro = s => { const t = String(s).trim().replace(',', '.'); return t === '' ? null : Number(t); };
 const busy = () => document.activeElement && document.activeElement.matches('input');
-const sorted = () => [...state.products].sort((a, b) => a.sort - b.sort || a.id - b.id);
+const sortBy = list => [...list].sort((a, b) => a.sort - b.sort || a.id - b.id);
+const stations = () => sortBy(state.stations);
+const stationById = id => state.stations.find(s => s.id === id);
+const stationColor = id => { const i = stations().findIndex(s => s.id === id); return i < 0 ? 'var(--muted)' : STATION_COLORS[i % STATION_COLORS.length]; };
+const groupName = id => id == null ? 'Direkt an der Kasse' : stationById(id)?.name || '?';
+const dot = (id, size = 9) => `<span class="dot" style="background:${stationColor(id)};width:${size}px;height:${size}px"></span>`;
+// Stationen, für die es Sorten gibt (nur die brauchen Bestell-Status)
+const activeStations = () => stations().filter(s => state.products.some(p => p.station_id === s.id));
 
+// Bestellungen und Stationen
+const sidOf = i => i.sid ?? null;
+const itemsFor = (o, sid) => o.items.filter(i => sidOf(i) === sid);
+const stationsOf = o => [...new Set(o.items.map(sidOf))].filter(sid => sid != null && stationById(sid));
+const isDone = (o, sid) => !!(o.done && o.done[sid]);
+const ready = o => stationsOf(o).every(sid => isDone(o, sid));
+const isDonation = i => i.donation || i.name === 'Spende';
+
+// ---------- Rolle dieses Geräts ----------
+// kasse = verkaufen (Standard) · s:<id> = eine Station · zuschauen = nur Übersicht
+function role() {
+  const r = localStorage.getItem('rolle') || 'kasse';
+  if (r.startsWith('s:') && loaded && !stationById(Number(r.slice(2)))) return 'kasse';  // Station gelöscht
+  return r;
+}
+function tabs() {
+  const r = role();
+  if (r === 'zuschauen') return [['uebersicht', 'Übersicht'], ['auswertung', 'Auswertung'], ['geraet', 'Gerät']];
+  if (r.startsWith('s:')) return [[r, stationById(Number(r.slice(2)))?.name || 'Station'], ['geraet', 'Gerät']];
+  return [['kasse', 'Kasse'], ['auswertung', 'Auswertung'], ['setup', 'Sorten']];
+}
+function setRole(r) {
+  localStorage.setItem('rolle', r);
+  goto(tabs()[0][0]);
+  toast(r === 'kasse' ? 'Dieses Gerät ist jetzt die Kasse' : r === 'zuschauen' ? 'Dieses Gerät schaut nur zu' : `Dieses Gerät ist jetzt die Station ${esc(stationById(Number(r.slice(2)))?.name)}`);
+}
+function goto(v) {
+  view = v; draft = null; sdraft = null; draftError = '';
+  localStorage.setItem('view', view); history.replaceState(null, '', '#' + view);
+  render();
+}
+
+// ---------- Laden ----------
 let loadNr = 0;
 async function refresh() {
   const nr = ++loadNr;
   try {
     const fresh = await db.load();
     if (nr !== loadNr) return;   // inzwischen neuer geladen: alte Antwort verwerfen
-    state = fresh;
+    state = { ...fresh, settings: fresh.settings || {} };
+    loaded = true;
     setStatus(online ? 'Verbunden' : 'Testmodus', online ? '' : 'test');
     if (!busy()) render();
   } catch (e) {
@@ -267,26 +354,28 @@ async function safe(fn) {
 }
 
 function renderNav() {
-  const tabs = ['kasse', ...activeStations(), 'setup'];
-  const label = v => v === 'kasse' ? 'Kasse' : v === 'setup' ? 'Sorten' : STATIONS[v];
+  const t = tabs();
   const nav = document.getElementById('nav');
-  if (nav.dataset.tabs !== tabs.join()) {
-    nav.dataset.tabs = tabs.join();
-    nav.innerHTML = tabs.map(v => `<button data-v="${v}">${label(v)}</button>`).join('');
-    nav.querySelectorAll('button').forEach(b => b.onclick = () => {
-      view = b.dataset.v; draft = null;
-      localStorage.setItem('view', view); history.replaceState(null, '', '#' + view);
-      render();
-    });
+  const key = t.map(x => x.join(':')).join();
+  if (nav.dataset.tabs !== key) {
+    nav.dataset.tabs = key;
+    nav.innerHTML = t.map(([v, l]) => `<button data-v="${v}">${esc(l)}</button>`).join('');
+    nav.querySelectorAll('button').forEach(b => b.onclick = () => goto(b.dataset.v));
   }
-  if (!tabs.includes(view)) view = 'kasse';   // Station ohne Sorten gibt es nicht mehr
+  if (!t.some(x => x[0] === view)) view = t[0][0];   // Ansicht passt nicht (mehr) zur Rolle
   nav.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === view));
 }
 
 function render() {
   renderNav();
   const app = document.getElementById('app');
-  app.innerHTML = view === 'kasse' ? renderKasse() : view === 'setup' ? renderSetup() : renderStation(view);
+  app.innerHTML =
+    view === 'kasse' ? renderKasse() :
+    view === 'setup' ? renderSetup() :
+    view === 'auswertung' ? renderReport() :
+    view === 'uebersicht' ? renderOverview() :
+    view === 'geraet' ? renderDevice() :
+    view.startsWith('s:') ? renderStation(Number(view.slice(2))) : '';
 }
 
 function renderCode() {
@@ -305,40 +394,55 @@ function saveCode() {
 
 // ---------- Kasse ----------
 const cartTotal = () => cents(cart.reduce((s, i) => s + i.price * i.qty, 0));
+const tileStyle = color => COLORS[color] ? `style="--c:${COLORS[color]}"` : '';
 
 function renderKasse() {
-  const groups = Object.entries(GROUPS).map(([st, label]) => {
-    const ps = sorted().filter(p => p.station === st);
+  const groupIds = [null, ...stations().map(s => s.id)];
+  const showHeads = activeStations().length > 0;
+  const groups = groupIds.map(sid => {
+    const ps = sortBy(state.products).filter(p => (p.station_id ?? null) === sid);
     if (!ps.length) return '';
-    return `${activeStations().length ? `<h2><span class="dot ${st}"></span>${label}</h2>` : ''}<div class="tiles">${ps.map(p => {
+    return `${showHeads ? `<h2>${dot(sid)}${esc(groupName(sid))}</h2>` : ''}<div class="tiles">${ps.map(p => {
       const n = cart.find(i => i.id === p.id)?.qty || 0;
-      return `<button class="tile ${n ? 'in' : ''}" onclick="addToCart(${p.id})">
+      return `<button class="tile ${n ? 'in' : ''} ${COLORS[p.color] ? 'colored' : ''}" ${tileStyle(p.color)} onclick="addToCart(${p.id})">
         ${n ? `<span class="badge">${n}</span>` : ''}
         <span class="tname">${esc(p.name)}</span><span class="tprice">${eur(p.price)}</span></button>`;
     }).join('')}</div>`;
   }).join('');
-  const ready = o => Object.keys(STATIONS).every(st => !itemsFor(o, st).length || o[st + '_done_at']);
+  const donateTile = state.settings.donations !== false && state.products.length
+    ? `<div class="tiles" style="margin-top:10px"><button class="tile donate" onclick="openDonation()"><span class="tname">+ Spende</span><span class="tprice">Betrag frei</span></button></div>` : '';
   const running = state.orders.filter(o => !o.cancelled && !o.handed_out_at)
     .sort((a, b) => ready(b) - ready(a) || a.id - b.id);
   const readyCount = running.filter(ready).length;
-  const rows = running.map(o => `
-    <div class="row run ${ready(o) ? 'ready' : ''}"><div>
-      <b>Nr. ${o.id}</b> <span class="sub">· ${eur(o.total)}</span>
-      <div class="pills">${ready(o) ? '<span class="pill ok">Abholbereit</span>' : Object.entries(STATIONS)
-        .filter(([st]) => itemsFor(o, st).length)
-        .map(([st, l]) => `<span class="pill ${o[st + '_done_at'] ? 'ok' : ''}">${l} ${o[st + '_done_at'] ? 'fertig' : 'in Arbeit'}</span>`).join('')}</div>
-      <small>${o.items.map(i => i.qty + '× ' + esc(i.name)).join(', ')}</small></div>
-      <div class="acts"><button class="btn inline ${ready(o) ? 'dark' : ''}" onclick="handOut(${o.id},true)">Ausgegeben</button>
-        <button class="btn inline danger" onclick="cancelOrder(${o.id})">Stornieren</button></div></div>`).join('');
   return `<div class="kasse">
-    <div>${groups || '<p class="hint">Noch keine Sorten. Leg sie unter „Sorten“ an.</p>'}</div>
-    <div>${groups && activeStations().length ? '<h2 class="spacer" aria-hidden="true">&nbsp;</h2>' : ''}${renderPanel()}
-      ${!activeStations().length && !running.length ? '' : `<h2>Laufende Bestellungen${readyCount ? ` · <span style="color:var(--green)">${readyCount} abholbereit</span>` : ''}</h2>
-      ${rows ? `<div class="group">${rows}</div>` : '<p class="sub" style="margin:0 4px">Keine offenen Bestellungen.</p>'}`}
+    <div>${groups ? groups + donateTile : '<p class="hint">Noch keine Sorten. Leg sie unter „Sorten“ an.</p>'}</div>
+    <div>${groups && showHeads ? '<h2 class="spacer" aria-hidden="true">&nbsp;</h2>' : ''}${renderPanel()}
+      ${!showHeads && !running.length ? '' : `<h2>Laufende Bestellungen${readyCount ? ` · <span style="color:var(--green)">${readyCount} abholbereit</span>` : ''}</h2>
+      ${running.length ? `<div class="group">${running.map(o => runRow(o, true)).join('')}</div>` : '<p class="sub" style="margin:0 4px">Keine offenen Bestellungen.</p>'}`}
     </div></div>`;
 }
 
+// Eine laufende Bestellung. Mit Knöpfen an der Kasse, ohne beim Zuschauen.
+function runRow(o, actions) {
+  const pills = ready(o) ? '<span class="pill ok">Abholbereit</span>' : stationsOf(o).map(sid => isDone(o, sid)
+    ? `<span class="pill ok">${esc(groupName(sid))} fertig</span>`
+    : actions ? `<button class="pill" onclick="setDone(${o.id},${sid},true)" title="Als fertig markieren">${esc(groupName(sid))} in Arbeit</button>`
+              : `<span class="pill">${esc(groupName(sid))} in Arbeit</span>`).join('');
+  return `<div class="row run ${ready(o) ? 'ready' : ''}"><div>
+      <b>Nr. ${o.id}</b> <span class="sub">· ${eur(o.total)} · ${time(o.created_at)}</span>
+      <div class="pills">${pills}</div>
+      <small>${o.items.map(i => i.qty + '× ' + esc(i.name)).join(', ')}</small></div>
+    ${actions ? `<div class="acts"><button class="btn inline ${ready(o) ? 'dark' : ''}" onclick="handOut(${o.id},true)">Ausgegeben</button>
+      <button class="btn inline danger" onclick="cancelOrder(${o.id})">Stornieren</button></div>` : ''}</div>`;
+}
+
 function renderPanel() {
+  if (donating) return `<div class="panel">
+    <div class="ptitle">Spende</div>
+    <div class="chips">${DONATION_CHIPS.map(v => `<button class="chip" onclick="addDonation(${v})">${eur(v)}</button>`).join('')}</div>
+    <input id="donation" inputmode="decimal" placeholder="Anderer Betrag in €" onkeydown="if(event.key==='Enter')addDonation(parseEuro(this.value))">
+    <button class="btn main" onclick="addDonation(parseEuro(document.getElementById('donation').value))">Spende dazu</button>
+    <button class="btn ghost" onclick="donating=false;render()">Abbrechen</button></div>`;
   if (!cart.length && lastOrder) return `<div class="panel">
     <div class="ptitle">Bestellung ist raus</div>
     <div class="bignr">Nr. ${lastOrder.id}</div>
@@ -351,10 +455,12 @@ function renderPanel() {
   const custom = given != null && given !== total && !notes.includes(given);
   return `<div class="panel">
     <div class="ptitle">Bestellung</div>
-    ${cart.map((i, n) => `<div class="line"><span class="qty">${i.qty}×</span><span class="lname">${esc(i.name)}</span>
+    ${cart.map((i, n) => `<div class="line"><span class="qty">${i.donation ? '' : i.qty + '×'}</span>
+      <span class="lname">${COLORS[i.color] ? `<span class="cdot" style="--c:${COLORS[i.color]}"></span>` : ''}${esc(i.name)}</span>
       <span class="lprice">${eur(i.price * i.qty)}</span>
-      <button class="round" onclick="changeQty(${n},-1)" aria-label="Eins weniger">−</button>
-      <button class="round" onclick="changeQty(${n},1)" aria-label="Eins mehr">+</button></div>`).join('')}
+      ${i.donation ? `<span></span><button class="round" onclick="changeQty(${n},-1)" aria-label="Spende entfernen">×</button>`
+        : `<button class="round" onclick="changeQty(${n},-1)" aria-label="Eins weniger">−</button>
+      <button class="round" onclick="changeQty(${n},1)" aria-label="Eins mehr">+</button>`}</div>`).join('')}
     <div class="total"><span>Summe</span><b>${eur(total)}</b></div>
     <div class="ptitle">Gegeben</div>
     <div class="chips">
@@ -379,8 +485,20 @@ function changeHtml() {
 function addToCart(id) {
   const p = state.products.find(x => x.id === id);
   const line = cart.find(i => i.id === id);
-  if (line) line.qty++; else cart.push({ id, name: p.name, price: Number(p.price), station: p.station, qty: 1 });
-  lastOrder = null; given = null;   // Summe hat sich geändert: Gegeben neu wählen
+  if (line) line.qty++; else cart.push({ id, name: p.name, price: Number(p.price), sid: p.station_id ?? null, color: p.color || null, qty: 1 });
+  lastOrder = null; given = null; donating = false;   // Summe hat sich geändert: Gegeben neu wählen
+  render();
+}
+function openDonation() {
+  donating = true; lastOrder = null; render();
+  document.getElementById('donation')?.focus();
+}
+function addDonation(v) {
+  if (v == null || isNaN(v) || v <= 0) return toast('Gib einen Betrag ein, zum Beispiel 1,50.');
+  const line = cart.find(i => i.donation);
+  if (line) line.price = cents(line.price + v); else cart.push({ id: 'spende', name: 'Spende', price: cents(v), sid: null, qty: 1, donation: true });
+  donating = false; given = null;
+  document.activeElement?.blur();
   render();
 }
 function changeQty(n, d) { cart[n].qty += d; if (cart[n].qty <= 0) cart.splice(n, 1); given = null; render(); }
@@ -397,10 +515,10 @@ async function placeOrder() {
   const total = cartTotal();
   if (given != null && (isNaN(given) || given < total)) return toast('Gegeben ist weniger als die Summe.');
   sending = true;
-  const items = cart.map(({ name, price, station, qty }) => ({ name, price, station, qty }));
+  const items = cart.map(({ name, price, sid, qty, donation }) => ({ name, price, qty, sid, ...(donation ? { donation: true } : {}) }));
   try {
     // Nur fertige Ware (keine Station)? Dann ist die Bestellung sofort ausgegeben.
-    const direct = items.every(i => !STATIONS[i.station]);
+    const direct = items.every(i => i.sid == null || !stationById(i.sid));
     const o = await db.addOrder({ items, total, ...(direct ? { handed_out_at: new Date().toISOString() } : {}) });
     lastOrder = { id: o.id, total, direct, change: given != null ? cents(given - total) : null };
     cart = []; given = null;
@@ -412,8 +530,8 @@ async function placeOrder() {
 
 async function handOut(id, val) {
   const o = state.orders.find(x => x.id === id);
-  const missing = o ? Object.keys(STATIONS).filter(st => itemsFor(o, st).length && !o[st + '_done_at']) : [];
-  if (val && missing.length && !confirm(`Nr. ${id}: ${missing.map(st => STATIONS[st]).join(' und ')} noch nicht fertig. Trotzdem ausgegeben?`)) return;
+  const missing = o ? stationsOf(o).filter(sid => !isDone(o, sid)) : [];
+  if (val && missing.length && !confirm(`Nr. ${id}: ${missing.map(groupName).join(' und ')} noch nicht fertig. Trotzdem ausgegeben?`)) return;
   await safe(async () => {
     await db.updateOrder(id, { handed_out_at: val ? new Date().toISOString() : null });
     if (val) toast(`Nr. ${id} ausgegeben`, 'Rückgängig', () => handOut(id, false));
@@ -434,97 +552,172 @@ async function cancelOrder(id, skipAsk) {
 }
 
 // ---------- Stationen ----------
-const itemsFor = (o, st) => o.items.filter(i => i.station === st);
-
-function renderStation(st) {
-  const key = st + '_done_at';
-  const mine = state.orders.filter(o => !o.cancelled && itemsFor(o, st).length);
-  const open = mine.filter(o => !o[key] && !o.handed_out_at);
-  const done = mine.filter(o => o[key]).sort((a, b) => new Date(b[key]) - new Date(a[key])).slice(0, 4);
+function renderStation(sid) {
+  const mine = state.orders.filter(o => !o.cancelled && itemsFor(o, sid).length);
+  const open = mine.filter(o => !isDone(o, sid) && !o.handed_out_at);
+  const done = mine.filter(o => isDone(o, sid)).sort((a, b) => new Date(b.done[sid]) - new Date(a.done[sid])).slice(0, 4);
   const card = (o, finished) => {
-    const other = o.items.filter(i => i.station !== st);
+    const other = o.items.filter(i => sidOf(i) !== sid);
     return `<div class="order ${finished ? 'finished' : ''}">
       <div class="top"><span class="nr">Nr. ${o.id}</span><span class="sub">${time(o.created_at)}</span></div>
-      <div class="items">${itemsFor(o, st).map(i => `${i.qty}× ${esc(i.name)}`).join('<br>')}</div>
+      <div class="items">${itemsFor(o, sid).map(i => `${i.qty}× ${esc(i.name)}`).join('<br>')}</div>
       ${other.length && !finished ? `<div class="also">Dazu gehört auch ${other.map(i => i.qty + '× ' + esc(i.name)).join(', ')}</div>` : ''}
-      ${finished ? `<button class="btn" onclick="setDone(${o.id},'${st}',false)">Zurückholen</button>`
-                 : `<button class="fertig" onclick="setDone(${o.id},'${st}',true)">Fertig</button>`}
+      ${finished ? `<button class="btn" onclick="setDone(${o.id},${sid},false)">Zurückholen</button>`
+                 : `<button class="fertig" onclick="setDone(${o.id},${sid},true)">Fertig</button>`}
     </div>`;
   };
-  return `<div class="stationhead"><span class="dot ${st}" style="width:12px;height:12px"></span><b>${STATIONS[st]}</b>
+  return `<div class="stationhead">${dot(sid, 12)}<b>${esc(groupName(sid))}</b>
       <span>${open.length ? open.length + ' offen' : 'alles fertig'}</span></div>
     <div class="orders">${open.map(o => card(o, false)).join('') || '<p class="hint" style="grid-column:1/-1">Keine offenen Bestellungen.</p>'}</div>
     ${done.length ? `<h2>Zuletzt fertig</h2><div class="orders">${done.map(o => card(o, true)).join('')}</div>` : ''}`;
 }
 
-async function setDone(id, st, val) {
+async function setDone(id, sid, val) {
   const o = state.orders.find(x => x.id === id);
-  const missing = o ? Object.keys(STATIONS).filter(s => s !== st && itemsFor(o, s).length && !o[s + '_done_at']) : [];
+  const missing = o ? stationsOf(o).filter(s => s !== sid && !isDone(o, s)) : [];
   await safe(async () => {
-    await db.updateOrder(id, val ? { [st + '_done_at']: new Date().toISOString() } : { [st + '_done_at']: null, handed_out_at: null });
+    await db.setDone(id, sid, val);
     if (val) toast(missing.length
-      ? `Nr. ${id}: ${STATIONS[st]} fertig, ${missing.map(s => STATIONS[s]).join(' und ')} fehlt noch`
-      : `Nr. ${id} ist abholbereit`, 'Rückgängig', () => setDone(id, st, false));
+      ? `Nr. ${id}: ${esc(groupName(sid))} fertig, ${missing.map(s => esc(groupName(s))).join(' und ')} fehlt noch`
+      : `Nr. ${id} ist abholbereit`, 'Rückgängig', () => setDone(id, sid, false));
   });
 }
 
-// ---------- Sorten ----------
-function renderSetup() {
-  const sections = Object.entries(GROUPS).map(([st, label]) => {
-    if (st !== 'direkt' && !activeStations().includes(st) && !(draft && draft.home === st)) return '';
-    const rows = sorted().filter(p => p.station === st).map(p => draft && draft.id === p.id ? editor() : `
-      <button class="row" onclick="editStart(${p.id})"><span>${esc(p.name)}</span>
-        <span class="right">${eur(p.price)}<span class="chev">›</span></span></button>`).join('');
-    const adding = draft && !draft.id && draft.home === st ? editor() : '';
-    return `<h2><span class="dot ${st}"></span>${label}</h2>
-      <div class="group">${rows}${adding}
-        ${adding ? '' : `<button class="row add" onclick="editStart(null,'${st}')">+ Sorte hinzufügen</button>`}</div>`;
-  }).join('');
-
+// ---------- Zuschauen ----------
+function renderOverview() {
+  const running = state.orders.filter(o => !o.cancelled && !o.handed_out_at).sort((a, b) => ready(b) - ready(a) || a.id - b.id);
   const valid = state.orders.filter(o => !o.cancelled);
+  return `<p class="sub" style="margin:4px 4px 0">Nur zum Zuschauen. Hier lässt sich nichts ändern.</p>
+    <div class="stats" style="margin-top:12px">
+      <div class="stat"><span>Umsatz</span><b>${eur(valid.reduce((s, o) => s + Number(o.total), 0))}</b></div>
+      <div class="stat"><span>Bestellungen</span><b>${valid.length}</b></div>
+      <div class="stat"><span>Gerade offen</span><b>${running.length}</b></div>
+    </div>
+    <h2>Laufende Bestellungen</h2>
+    ${running.length ? `<div class="group">${running.map(o => runRow(o, false)).join('')}</div>` : '<p class="sub" style="margin:0 4px">Keine offenen Bestellungen.</p>'}`;
+}
+
+// ---------- Auswertung und Kassenabschluss ----------
+function renderReport() {
+  const valid = state.orders.filter(o => !o.cancelled);
+  const income = cents(valid.reduce((s, o) => s + Number(o.total), 0));
+  const donations = cents(valid.reduce((s, o) => s + o.items.filter(isDonation).reduce((t, i) => t + i.price * i.qty, 0), 0));
+  const float = Number(state.settings.float || 0);
+  const target = cents(float + income);
+  const counted = state.settings.counted;
+  const diff = counted == null ? null : cents(Number(counted) - target);
+  const canEdit = role() === 'kasse';
+
+  // Stück je Sorte
   const per = {};
-  valid.forEach(o => o.items.forEach(i => {
+  valid.forEach(o => o.items.filter(i => !isDonation(i)).forEach(i => {
     per[i.name] = per[i.name] || { qty: 0, sum: 0 };
     per[i.name].qty += i.qty; per[i.name].sum += i.qty * i.price;
   }));
-  const income = cents(valid.reduce((s, o) => s + Number(o.total), 0));
-  const perRows = Object.entries(per).sort((a, b) => b[1].qty - a[1].qty).map(([n, v]) => `
-    <div class="row"><span>${esc(n)}</span><span class="right">${v.qty}× · ${eur(v.sum)}</span></div>`).join('');
+  const perList = Object.entries(per).sort((a, b) => b[1].qty - a[1].qty);
+  const maxQty = Math.max(1, ...perList.map(([, v]) => v.qty));
+  const perRows = perList.map(([n, v]) => `
+    <div class="row"><div class="grow">${esc(n)}<div class="hbar" style="width:${Math.round(v.qty / maxQty * 100)}%"></div></div>
+      <span class="right">${v.qty} Stück · ${eur(v.sum)}</span></div>`).join('');
 
-  return `<p class="sub" style="margin:4px 4px 0">Tippe eine Sorte an, um Name, Preis oder Station zu ändern. „Direkt an der Kasse“ heißt: liegt fertig da, keine Station nötig. Änderungen erscheinen sofort auf allen Geräten.</p>
-    ${sections}
-    <h2>Kassensturz</h2>
-    <div class="group" style="margin-bottom:10px">
-      <div class="row"><div>Wechselgeld am Anfang<small>Was vor dem ersten Verkauf schon in der Kasse liegt.</small></div>
-        <input inputmode="decimal" placeholder="0,00" value="${state.float ? Number(state.float).toFixed(2).replace('.', ',') : ''}" onchange="saveFloat(this.value)" style="width:120px;text-align:right"></div>
-    </div>
-    <div class="stats">
-      <div class="stat"><span>In der Kasse sollten sein</span><b>${eur(cents((state.float || 0) + income))}</b></div>
-      <div class="stat"><span>Einnahmen</span><b>${eur(income)}</b></div>
+  const input = (field, val, ph) => canEdit
+    ? `<input inputmode="decimal" placeholder="${ph}" value="${euroInput(val)}" onchange="saveMoney('${field}',this.value)" style="width:120px;text-align:right">`
+    : `<span class="right">${val == null ? '–' : eur(val)}</span>`;
+  const diffText = diff == null ? '<span class="right">–</span>'
+    : diff === 0 ? '<b class="diff ok">Stimmt genau</b>'
+    : `<b class="diff bad">${diff > 0 ? 'zu viel' : 'es fehlen'} ${eur(Math.abs(diff))}</b>`;
+
+  return `<div class="stats">
+      <div class="stat"><span>Umsatz</span><b>${eur(income)}</b></div>
       <div class="stat"><span>Bestellungen</span><b>${valid.length}</b></div>
+      <div class="stat"><span>Pro Bestellung</span><b>${eur(valid.length ? income / valid.length : 0)}</b></div>
+      ${donations ? `<div class="stat"><span>Davon Spenden</span><b>${eur(donations)}</b></div>` : ''}
       <div class="stat"><span>Storniert</span><b>${state.orders.length - valid.length}</b></div>
     </div>
-    ${perRows ? `<div class="group">${perRows}</div>` : ''}
-    <h2>Dieses Gerät</h2>
+    <h2>Kassenabschluss</h2>
     <div class="group">
-      ${online ? `<div class="row"><span>Stand-Code</span>
-        <input type="password" value="${esc(code())}" onchange="localStorage.setItem('standcode',this.value);this.blur();refresh()" style="width:160px"></div>`
-        : '<div class="row"><span>Testmodus</span><span class="right">Daten nur in diesem Browser</span></div>'}
-      <div class="row"><span>Version</span><span class="right">${VERSION}</span></div>
-      <div class="row"><span>Entwickelt von</span><a class="right" href="https://github.com/2k6k4mfpzv-rgb" target="_blank" rel="noopener" style="color:inherit">Paul Christian Andresen</a></div>
-      <div class="row"><div>Alle Bestellungen löschen<small>Braucht den Lösch-Code. Die Nummern starten wieder bei 1.</small></div>
-        <span style="display:flex;gap:8px;align-items:center">
-          <input id="admincode" type="password" inputmode="numeric" placeholder="Code" value="${esc(adminInput)}" oninput="adminInput=this.value" style="width:110px">
-          <button class="btn inline danger" onclick="clearAll()">Löschen</button></span></div>
-    </div>`;
+      <div class="row"><div>Wechselgeld am Anfang<small>Was vor dem ersten Verkauf schon in der Kasse lag.</small></div>${input('float', state.settings.float || null, '0,00')}</div>
+      <div class="row"><span>+ Umsatz</span><span class="right">${eur(income)}</span></div>
+      <div class="row"><b>In der Kasse sollten sein</b><b class="right" style="color:var(--text)">${eur(target)}</b></div>
+      <div class="row"><div>Gezählt<small>Am Ende das Geld in der Kasse zählen und eintragen.</small></div>${input('counted', counted, 'Betrag')}</div>
+      <div class="row"><span>Differenz</span>${diffText}</div>
+    </div>
+    <h2>Bestellungen pro halbe Stunde</h2>
+    ${renderBars(valid)}
+    <h2>Sorten</h2>
+    ${perRows ? `<div class="group">${perRows}</div>` : '<p class="sub" style="margin:0 4px">Noch nichts verkauft.</p>'}`;
+}
+
+// Säulen ohne Bibliothek: einfache Kästen, deren Höhe die Anzahl zeigt
+function renderBars(orders) {
+  if (!orders.length) return '<p class="sub" style="margin:0 4px">Noch keine Bestellungen.</p>';
+  const slot = t => { const d = new Date(t); d.setMinutes(d.getMinutes() < 30 ? 0 : 30, 0, 0); return d.getTime(); };
+  const count = {};
+  orders.forEach(o => { const k = slot(o.created_at); count[k] = (count[k] || 0) + 1; });
+  let keys = Object.keys(count).map(Number).sort((a, b) => a - b);
+  const span = (keys[keys.length - 1] - keys[0]) / 1800000;
+  if (span < 48) keys = Array.from({ length: span + 1 }, (_, i) => keys[0] + i * 1800000);  // Lücken zeigen
+  const max = Math.max(...keys.map(k => count[k] || 0));
+  const every = Math.ceil(keys.length / 6);   // nur jede x-te Uhrzeit beschriften, sonst wird es auf dem Handy zu eng
+  return `<div class="group"><div class="bars">${keys.map(k => `<div class="bar">${count[k] ? `<span>${count[k]}</span>` : ''}<i style="height:${Math.round((count[k] || 0) / max * 100)}%"></i></div>`).join('')}</div>
+    <div class="barlabels">${keys.map((k, i) => `<span>${i % every ? '' : time(k)}</span>`).join('')}</div></div>`;
+}
+
+async function saveMoney(field, s) {
+  const v = parseEuro(s);
+  document.activeElement?.blur();
+  if (v != null && (isNaN(v) || v < 0)) { toast('Betrag nicht lesbar, zum Beispiel 50,00.'); return render(); }
+  const value = field === 'float' ? cents(v || 0) : v == null ? null : cents(v);
+  await safe(async () => { await db.saveSettings({ [field]: value }); toast('Gespeichert'); });
+}
+
+// ---------- Sorten und Stationen einstellen ----------
+const countLabel = n => n === 1 ? '1 Sorte' : n + ' Sorten';
+
+function renderSetup() {
+  const stationRows = stations().map(s => sdraft && sdraft.id === s.id ? stationEditor() : `
+    <button class="row" onclick="stationStart(${s.id})"><span>${dot(s.id)} ${esc(s.name)}</span>
+      <span class="right">${countLabel(state.products.filter(p => p.station_id === s.id).length)}<span class="chev">›</span></span></button>`).join('');
+  const addingStation = sdraft && !sdraft.id ? stationEditor() : '';
+
+  const sections = [null, ...stations().map(s => s.id)].map(sid => {
+    const rows = sortBy(state.products).filter(p => (p.station_id ?? null) === sid).map(p => draft && draft.id === p.id ? editor() : `
+      <button class="row" onclick="editStart(${p.id})"><span>${COLORS[p.color] ? `<span class="cdot" style="--c:${COLORS[p.color]}"></span>` : ''}${esc(p.name)}</span>
+        <span class="right">${eur(p.price)}<span class="chev">›</span></span></button>`).join('');
+    const adding = draft && !draft.id && draft.home === sid ? editor() : '';
+    return `<h2>${dot(sid)}${esc(groupName(sid))}</h2>
+      <div class="group">${rows}${adding}
+        ${adding ? '' : `<button class="row add" onclick="editStart(null,${sid})">+ Sorte hinzufügen</button>`}</div>`;
+  }).join('');
+
+  return `<p class="sub" style="margin:4px 4px 0">Tippe eine Sorte an, um Name, Preis, Station oder Farbe zu ändern. Änderungen erscheinen sofort auf allen Geräten.</p>
+    ${sections}
+    <h2>Stationen</h2>
+    <div class="group">
+      <div class="row"><div>${dot(null)} Direkt an der Kasse<small>Immer da. Liegt fertig da und geht sofort raus.</small></div></div>
+      ${stationRows}${addingStation}
+      ${addingStation ? '' : '<button class="row add" onclick="stationStart(null)">+ Station hinzufügen</button>'}
+    </div>
+    <p class="sub" style="margin:6px 4px 0;font-size:13px">Eine Station lohnt sich nur, wenn dort etwas zubereitet wird und ein eigenes Gerät daneben steht. Sonst alles auf „Direkt“ lassen.</p>
+    <h2>An der Kasse</h2>
+    <div class="group">
+      <div class="row"><div>Spenden-Knopf<small>Kachel „+ Spende“ mit frei wählbarem Betrag.</small></div>
+        <button class="btn inline ${state.settings.donations !== false ? 'dark' : ''}" onclick="toggleDonations()">${state.settings.donations !== false ? 'An' : 'Aus'}</button></div>
+    </div>
+    ${renderDevice()}`;
 }
 
 function editor() {
+  const groups = [null, ...stations().map(s => s.id)];
   return `<div class="editor">
     <label>Name<input id="dname" value="${esc(draft.name)}" oninput="draft.name=this.value" placeholder="Schokokuchen"></label>
     <label>Preis in €<input inputmode="decimal" value="${esc(draft.price)}" oninput="draft.price=this.value" placeholder="2,50"></label>
-    <div class="field">Station<div class="seg">${Object.entries(GROUPS).map(([k, v]) =>
-      `<button class="${draft.station === k ? 'on' : ''}" onclick="draft.station='${k}';render()">${v}</button>`).join('')}</div></div>
+    <div class="field">Station<div class="seg" style="flex-wrap:wrap;max-width:100%">${groups.map(sid =>
+      `<button class="${draft.station_id === sid ? 'on' : ''}" onclick="draft.station_id=${sid};render()">${esc(sid == null ? 'Direkt' : groupName(sid))}</button>`).join('')}</div></div>
+    <div class="field">Farbe (hilft, ähnliche Sorten zu unterscheiden)<div class="swatches">
+      <button class="swatch none ${!draft.color ? 'on' : ''}" onclick="draft.color=null;render()" aria-label="Keine Farbe">–</button>
+      ${Object.entries(COLORS).map(([k, v]) => `<button class="swatch ${draft.color === k ? 'on' : ''}" style="--c:${v}" onclick="draft.color='${k}';render()" aria-label="${k}"></button>`).join('')}
+    </div></div>
     ${draftError ? `<p class="err">${draftError}</p>` : ''}
     <div class="eactions">
       ${draft.id ? `<button class="btn inline danger" onclick="removeProduct(${draft.id})">Entfernen</button>` : ''}
@@ -534,9 +727,11 @@ function editor() {
     </div></div>`;
 }
 
-function editStart(id, st) {
+function editStart(id, sid) {
   const p = state.products.find(x => x.id === id);
-  draft = p ? { ...p, price: Number(p.price).toFixed(2).replace('.', ',') } : { id: null, name: '', price: '', station: st, home: st };
+  sdraft = null;
+  draft = p ? { ...p, station_id: p.station_id ?? null, price: euroInput(p.price) }
+            : { id: null, name: '', price: '', station_id: sid, color: null, home: sid };
   draftError = '';
   render();
   if (!p) document.getElementById('dname').focus();
@@ -548,7 +743,7 @@ async function saveDraft() {
   if (price == null || isNaN(price) || price < 0) { draftError = 'Gib einen Preis ein, zum Beispiel 2,50.'; return render(); }
   const sort = draft.id ? draft.sort : Math.max(0, ...state.products.map(p => p.sort)) + 1;
   try {
-    await db.saveProduct({ id: draft.id, name, price: cents(price), station: draft.station, sort });
+    await db.saveProduct({ id: draft.id, name, price: cents(price), station_id: draft.station_id, color: draft.color || null, sort });
   } catch (e) { draftError = 'Nicht gespeichert, keine Verbindung. Bitte nochmal.'; return render(); }
   toast(`„${esc(name)}“ gespeichert`);
   draft = null; draftError = '';
@@ -562,17 +757,90 @@ async function removeProduct(id) {
   await safe(async () => { await db.deleteProduct(id); draft = null; });
 }
 
-async function saveFloat(s) {
-  const v = parseEuro(s);
+function stationEditor() {
+  const list = stations();
+  const i = list.findIndex(s => s.id === sdraft.id);
+  return `<div class="editor">
+    <label>Name der Station<input id="sname" value="${esc(sdraft.name)}" oninput="sdraft.name=this.value" placeholder="Crêpes" onkeydown="if(event.key==='Enter')saveStation()"></label>
+    ${draftError ? `<p class="err">${draftError}</p>` : ''}
+    <div class="eactions">
+      ${sdraft.id ? `<button class="btn inline danger" onclick="removeStation(${sdraft.id})">Löschen</button>` : ''}
+      ${sdraft.id && i > 0 ? `<button class="btn inline" onclick="moveStation(${sdraft.id})">Nach oben</button>` : ''}
+      <span style="flex:1"></span>
+      <button class="btn inline" onclick="sdraft=null;draftError='';render()">Abbrechen</button>
+      <button class="btn inline dark" onclick="saveStation()">Speichern</button>
+    </div></div>`;
+}
+
+function stationStart(id) {
+  const s = stationById(id);
+  draft = null;
+  sdraft = s ? { ...s } : { id: null, name: '' };
+  draftError = '';
+  render();
+  document.getElementById('sname').focus();
+}
+
+async function saveStation() {
+  const name = sdraft.name.trim();
+  if (!name) { draftError = 'Gib einen Namen ein.'; return render(); }
+  const sort = sdraft.id ? sdraft.sort : Math.max(0, ...state.stations.map(s => s.sort)) + 1;
+  try { await db.saveStation({ id: sdraft.id, name, sort }); }
+  catch (e) { draftError = 'Nicht gespeichert, keine Verbindung. Bitte nochmal.'; return render(); }
+  toast(`Station „${esc(name)}“ gespeichert`);
+  sdraft = null; draftError = '';
   document.activeElement?.blur();
-  if (v != null && (isNaN(v) || v < 0)) { toast('Betrag nicht lesbar, zum Beispiel 50,00.'); return render(); }
-  await safe(async () => { await db.saveFloat(cents(v || 0)); toast('Wechselgeld gespeichert'); });
+  refresh();
+}
+
+// Station eins nach oben: tauscht die Reihenfolge mit der davor
+async function moveStation(id) {
+  const list = stations(), i = list.findIndex(s => s.id === id);
+  if (i <= 0) return;
+  const a = list[i], b = list[i - 1];
+  const [sa, sb] = a.sort === b.sort ? [b.sort - 1, b.sort] : [b.sort, a.sort];
+  await safe(async () => {
+    await db.saveStation({ id: a.id, sort: sa });
+    await db.saveStation({ id: b.id, sort: sb });
+    sdraft = null;
+  });
+}
+
+async function removeStation(id) {
+  const s = stationById(id);
+  const n = state.products.filter(p => p.station_id === id).length;
+  if (!confirm(`Station „${s.name}“ löschen?${n ? ` Ihre ${n} Sorten gehen dann direkt an der Kasse raus.` : ''}`)) return;
+  await safe(async () => { await db.deleteStation(id); sdraft = null; });
+}
+
+async function toggleDonations() {
+  await safe(() => db.saveSettings({ donations: state.settings.donations === false }));
+}
+
+// ---------- Dieses Gerät ----------
+function renderDevice() {
+  const r = role();
+  const options = [['kasse', 'Kasse'], ...stations().map(s => ['s:' + s.id, 'Station ' + s.name]), ['zuschauen', 'Zuschauen']];
+  return `<h2>Dieses Gerät</h2>
+    <div class="group">
+      <div class="row" style="display:block"><div>Aufgabe dieses Geräts<small>Kasse verkauft. Eine Station sieht nur ihre Bestellungen mit „Fertig“-Knopf. Zuschauen zeigt nur die Übersicht. Jedes Gerät stellt das selbst ein.</small></div>
+        <div class="chips" style="margin:10px 0 2px">${options.map(([v, l]) => `<button class="chip ${r === v ? 'on' : ''}" onclick="setRole('${v}')">${esc(l)}</button>`).join('')}</div></div>
+      ${online ? `<div class="row"><span>Stand-Code</span>
+        <input type="password" value="${esc(code())}" onchange="localStorage.setItem('standcode',this.value);this.blur();refresh()" style="width:160px"></div>`
+        : '<div class="row"><span>Testmodus</span><span class="right">Daten nur in diesem Browser</span></div>'}
+      <div class="row"><span>Version</span><span class="right">${VERSION}</span></div>
+      <div class="row"><span>Entwickelt von</span><a class="right" href="https://github.com/2k6k4mfpzv-rgb" target="_blank" rel="noopener" style="color:inherit">Paul Christian Andresen</a></div>
+      ${r === 'kasse' ? `<div class="row"><div>Alle Bestellungen löschen<small>Braucht den Lösch-Code. Die Nummern starten wieder bei 1.</small></div>
+        <span style="display:flex;gap:8px;align-items:center">
+          <input id="admincode" type="password" inputmode="numeric" placeholder="Code" value="${esc(adminInput)}" oninput="adminInput=this.value" style="width:110px">
+          <button class="btn inline danger" onclick="clearAll()">Löschen</button></span></div>` : ''}
+    </div>`;
 }
 
 async function clearAll() {
   const admin = adminInput.trim();
   document.activeElement?.blur();
-  if (!admin) return toast('Gib erst den Lösch-Code ein.');
+  if (!admin && online) return toast('Gib erst den Lösch-Code ein.');
   if (!confirm('Wirklich alle Bestellungen löschen? Das geht nicht rückgängig.')) return;
   try {
     await db.clearOrders(admin);
@@ -591,14 +859,15 @@ async function checkUpdate() {
   try {
     const html = await (await fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' })).text();
     const v = (html.match(/const VERSION = '([^']+)'/) || [])[1];
-    if (v && v !== VERSION && !cart.length && !draft && !busy()) location.replace(location.pathname + '?v=' + v + location.hash);
+    if (v && v !== VERSION && !cart.length && !draft && !sdraft && !busy()) location.replace(location.pathname + '?v=' + v + (online ? '' : '&demo') + location.hash);
   } catch (e) { /* offline: später nochmal */ }
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkUpdate(); refresh(); } });
 
 refresh();
 checkUpdate();
-setInterval(refresh, 2000);
+// Nur nachfragen, wenn die App gerade sichtbar ist (schont Akku und das Gratis-Kontingent)
+setInterval(() => { if (!document.hidden) refresh(); }, POLL_SECONDS * 1000);
 setInterval(checkUpdate, 60000);
 </script>
 </body>
