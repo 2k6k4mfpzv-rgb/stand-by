@@ -133,8 +133,8 @@
 
   /* Farben pro Sorte (damit ähnliche Sorten nicht verwechselt werden) */
   /* dezenter Farbstreifen links, kein bunter Hintergrund */
-  .tile.colored { box-shadow: inset 5px 0 0 var(--c), 0 1px 2px rgba(0,0,0,0.03); }
-  .tile.colored.in { box-shadow: inset 5px 0 0 var(--c), inset 0 0 0 1px var(--ink); }
+  .tile.colored { border-color: var(--c); }
+  .tile.colored.in { border-color: var(--c); box-shadow: inset 0 0 0 1.5px var(--c); }
   .tile.donate { border: 1px dashed #c7c7cc; background: transparent; box-shadow: none; color: var(--sub); justify-content: center; }
   .tile.donate .tname { white-space: nowrap; -webkit-hyphens: manual; hyphens: manual; }
   .swatches { display: flex; flex-wrap: wrap; gap: 8px; }
